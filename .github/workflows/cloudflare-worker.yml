@@ -1,0 +1,32 @@
+name: Deploy FM PROJECT to Cloudflare Workers
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-worker
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out FM PROJECT
+        uses: actions/checkout@v4
+
+      - name: Prepare static app files
+        run: |
+          mkdir -p dist
+          cp index.html app.js styles.css sw.js icon.svg manifest.webmanifest dist/
+
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --name fmproject --assets ./dist --compatibility-date 2026-12-19
