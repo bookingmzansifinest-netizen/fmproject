@@ -11,7 +11,8 @@ function showVerificationMode(){verificationModeActive=true;document.body.classL
 function leaveVerificationMode(){verificationModeActive=false;document.body.classList.remove("verification-mode");location.reload();}
 function enforceVerificationMode(){const active=isVerificationWindow();if(active&&!verificationModeActive)showVerificationMode();else if(!active&&verificationModeActive)leaveVerificationMode();}
 setInterval(enforceVerificationMode,15000);
-\nconst content=$("#content"),titles={overview:"Financial overview",requests:"Payment requests",payments:"Payments made",funds:"Funds received",signatories:"Directors & signatories",volunteers:"Volunteers",profile:"My profile",call:"Call the office",reports:"Financial reports",audit:"Audit history",companyPayments:"Company payments"};
+
+const content=$("#content"),titles={overview:"Financial overview",requests:"Payment requests",payments:"Payments made",funds:"Funds received",signatories:"Directors & signatories",volunteers:"Volunteers",profile:"My profile",call:"Call the office",reports:"Financial reports",audit:"Audit history",companyPayments:"Company payments"};
 $("#menuBtn").onclick=()=>$("#sidebar").classList.toggle("open");
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 function msg(t,err=false){const n=$("#notice");if(n){n.textContent=t;n.className="notice "+(err?"error":"");}}
@@ -20,7 +21,8 @@ function card(title,body){return '<section class="panel"><h3>'+title+'</h3>'+bod
 function field(label,name,type="text",attrs="",required=true){return '<label class="field">'+label+'<input name="'+name+'" type="'+type+'" '+attrs+(required?" required":"")+'></label>';}
 function selectField(label,name,options){return '<label class="field">'+label+'<select name="'+name+'" required>'+options+'</select></label>';}
 function formButton(text){return '<button class="primary-btn" type="submit">'+text+'</button>';}
-function authScreen(mode="login",note=""){\n if(isVerificationWindow()){showVerificationMode();return;}
+function authScreen(mode="login",note=""){
+ if(isVerificationWindow()){showVerificationMode();return;}
  const params=new URLSearchParams(location.search),invited=params.has("invite"),adminPortal=params.get("admin")==="1";
  page="auth";$("#pageTitle").textContent=adminPortal?"Admin control sign in":"Secure sign in";
  const tabs=adminPortal?'':'<div class="tabs"><button data-auth="login" class="'+(mode==="login"?"chosen":"")+'">Sign in</button><button data-auth="register" class="'+(mode==="register"?"chosen":"")+'">Register Admin</button></div>';
