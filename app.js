@@ -50,7 +50,7 @@ async function ensureTreasurerDevice(){
  const status=$("#deviceSearchStatus");if(status)status.textContent="Device check completed";
  const cardEl=document.querySelector(".treasurer-device-card");if(!cardEl)return false;
  cardEl.insertAdjacentHTML("beforeend",'<p><b>Confirm this device as the registered Treasurer device?</b></p><button class="primary-btn" id="confirmTreasurerDevice" type="button">Confirm and open Treasurer app</button><p class="fineprint">This confirms a browser-held device token. It is not facial recognition or biometric identity verification.</p>');
- $("#confirmTreasurerDevice").onclick=async()=>{const b=$("#confirmTreasurerDevice");b.disabled=true;b.textContent="Registering device…";const {error:confirmError}=await fn("confirm_treasurer_device",{device_id:deviceId});if(confirmError){b.disabled=false;b.textContent="Confirm and open Treasurer app";alert(confirmError.message);return;}await boot();};
+ $("#confirmTreasurerDevice").onclick=async()=>{const b=$("#confirmTreasurerDevice");b.disabled=true;b.textContent="Registering device…";const {error:confirmError}=await fn("confirm_treasurer_device",{device_id:deviceId});if(confirmError){b.disabled=false;b.textContent="Confirm and open Treasurer app";alert(confirmError.message);return;}cardEl.insertAdjacentHTML("beforeend",'<div class="notice">This device is now registered as the Treasurer device. Opening the app…</div>');await new Promise(resolve=>setTimeout(resolve,900));await boot();};
  return false;
 }
 
