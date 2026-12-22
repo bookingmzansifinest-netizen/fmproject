@@ -34,7 +34,7 @@ function authScreen(mode="login",note=""){
  else{const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;user=data.user;await afterLogin();}
  }catch(err){const n=$("#authNotice");if(n){n.textContent=err.message||"Something went wrong.";n.classList.remove("hidden");n.classList.add("error");}}finally{toggle(false);}};
 }
-function hasPaymentAccess(){return !!member && !!org && (member.role==="admin" || (member.access_approved===true && (member.role==="proxy" || member.role==="secretary" || (member.role==="treasurer" && member.treasurer_financial_activated===true && org.is_activated===true && org.app_installed_confirmed===true))));}
+function hasPaymentAccess(){return !!member && !!org && (member.role==="admin" || (member.access_approved===true && (member.role==="proxy" || member.role==="secretary" || (member.role==="treasurer" && org.is_activated===true && org.app_installed_confirmed===true))));}
 function toggle(v){busy=v;document.querySelectorAll("button").forEach(b=>b.disabled=v);}
 async function afterLogin(){if(isVerificationWindow()){showVerificationMode();return;}const token=new URLSearchParams(location.search).get("invite");if(token){const {error}=await fn("accept_invitation",{token});if(error)throw error;history.replaceState({},document.title,location.pathname);}
  const {data,error}=await sb.from("fm_members").select("*").eq("user_id",user.id).eq("is_active",true).maybeSingle();if(error)throw error;member=data;if(new URLSearchParams(location.search).get("admin")==="1"&&member?.role!=="admin"){await sb.auth.signOut();user=null;member=null;authScreen("login","This is the Admin portal. Please sign in with the Admin account.");return;}
