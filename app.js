@@ -110,7 +110,7 @@ async function overview(){const [fr,pa,req]=await Promise.all([sb.from("fm_funds
 
  const reminder=document.createElement("section");
  reminder.className="panel";
- reminder.innerHTML='<h3>Daily activation reminder</h3><p class="muted">Receive a phone notification at 09:55 (South Africa time) about company payment access and volunteer stipend processing after app activation.</p><button class="primary-btn" id="enableActivationReminder" type="button">'+(Notification.permission==="granted"?"09:55 phone notification enabled":"Enable 09:55 phone notification")+'</button>';
+ reminder.innerHTML='<h3>Daily activation reminder</h3><p class="muted">Receive a phone notification at 09:55 (South Africa time) about company payment access and volunteer stipend processing after app activation.</p><button class="primary-btn" id="enableActivationReminder" type="button">'+(("Notification" in window&&Notification.permission==="granted")?"09:55 phone notification enabled":"Enable 09:55 phone notification")+'</button>';
  content.appendChild(reminder);
  $("#enableActivationReminder")?.addEventListener("click",enableDailyActivationReminder);
  if(localStorage.getItem("fm_activation_reminders_enabled")==="yes"&&Notification.permission==="granted")reminderAudioReady=true;
