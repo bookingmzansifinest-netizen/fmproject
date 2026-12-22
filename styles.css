@@ -21,3 +21,11 @@ body.verification-mode #content{width:100%;min-height:100vh;display:flex;align-i
 .verification-mark{width:64px;height:64px;margin:0 auto 22px;display:grid;place-items:center;border-radius:18px;background:var(--accent,#172554);color:#fff;font-weight:800;font-size:24px;letter-spacing:1px}
 .verification-screen h2{margin:10px 0 16px;font-size:clamp(26px,5vw,36px)}
 .verification-screen p{line-height:1.65}
+
+/* Scheduled volunteer payment progress */
+.volunteer-payment-progress,.volunteer-payment-complete{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #dce7e0;border-radius:12px;background:#f6faf7;margin-top:12px}
+.volunteer-payment-progress b,.volunteer-payment-complete b{display:block;color:#194a35;font-size:15px}
+.volunteer-payment-progress p,.volunteer-payment-complete p{margin:6px 0 0;color:#63766b;line-height:1.55;font-size:12px}
+.volunteer-payment-spinner{width:28px;height:28px;flex:0 0 28px;border:3px solid #d8e8df;border-top-color:#176b53;border-radius:50%;animation:fm-payment-spin .8s linear infinite}
+@keyframes fm-payment-spin{to{transform:rotate(360deg)}}
+.volunteer-payment-check{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;background:#e2f2e8;color:#176b53;font-size:19px;font-weight:800}
