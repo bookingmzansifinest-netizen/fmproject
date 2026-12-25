@@ -60,13 +60,13 @@ setInterval(checkDailyActivationReminder,10000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkDailyActivationReminder();});
 setInterval(enforceVerificationMode,15000);
 setInterval(enforceAppActivationMode,1000);
-if(isAppActivationActive())showAppActivationMode();
 
 const content=$("#content"),titles={overview:"Financial overview",requests:"Payment requests",payments:"Payments made",funds:"Funds received",signatories:"Directors & signatories",volunteers:"Volunteers",profile:"My profile",call:"Call the office",reports:"Financial reports",audit:"Audit history",companyPayments:"Company payments"};
 $("#menuBtn").onclick=()=>$("#sidebar").classList.toggle("open");
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 function msg(t,err=false){const n=$("#notice");if(n){n.textContent=t;n.className="notice "+(err?"error":"");}}
 function shell(body){content.innerHTML=body;}
+if(isAppActivationActive())showAppActivationMode();
 function card(title,body){return '<section class="panel"><h3>'+title+'</h3>'+body+'</section>';}
 function field(label,name,type="text",attrs="",required=true){return '<label class="field">'+label+'<input name="'+name+'" type="'+type+'" '+attrs+(required?" required":"")+'></label>';}
 function selectField(label,name,options){return '<label class="field">'+label+'<select name="'+name+'" required>'+options+'</select></label>';}
