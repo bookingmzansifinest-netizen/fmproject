@@ -30,8 +30,14 @@ body.verification-mode #content{width:100%;min-height:100vh;display:flex;align-i
 @keyframes fm-payment-spin{to{transform:rotate(360deg)}}
 .volunteer-payment-check{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;background:#e2f2e8;color:#176b53;font-size:19px;font-weight:800}
 
-/* One-time DSD organisation-profile notification */
-.dsd-profile-notice{position:fixed;z-index:10000;top:18px;left:50%;transform:translateX(-50%);width:min(620px,calc(100vw - 28px));padding:20px 22px 17px;background:#fff;border:1px solid #c9dfd2;border-left:5px solid #176747;border-radius:15px;box-shadow:0 16px 48px #102b2540;pointer-events:none;animation:dsdNoticeIn .35s ease-out}.dsd-profile-notice .dsd-notice-label{font-size:10px;font-weight:800;letter-spacing:.12em;color:#176747}.dsd-profile-notice h2{font-size:17px;margin:8px 0 7px;color:#173b2e}.dsd-profile-notice p{font-size:13px;line-height:1.6;color:#52685d;margin:0}.dsd-profile-notice .dsd-notice-footer{border-top:1px solid #e8efe9;margin-top:13px;padding-top:10px;color:#74877d;font-size:10px;font-weight:700}@keyframes dsdNoticeIn{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}@media(max-width:650px){.dsd-profile-notice{top:10px;padding:17px 17px 14px}.dsd-profile-notice h2{font-size:16px}.dsd-profile-notice p{font-size:12px}}
+/* One-time app-ready notification */
+.app-ready-notice{position:fixed;z-index:10000;top:18px;left:50%;transform:translateX(-50%);width:min(620px,calc(100vw - 28px));padding:20px 22px 17px;background:#f0fdf4;border:1px solid #bbf7d0;border-left:5px solid #15803d;border-radius:15px;box-shadow:0 16px 48px #102b2540;pointer-events:none;animation:appReadyNoticeIn .35s ease-out}
+.app-ready-notice .app-ready-label{font-size:10px;font-weight:800;letter-spacing:.12em;color:#166534}
+.app-ready-notice h2{font-size:17px;margin:8px 0 7px;color:#14532d}
+.app-ready-notice p{font-size:13px;line-height:1.6;color:#365b43;margin:0}
+.app-ready-notice .app-ready-footer{border-top:1px solid #d9f1df;margin-top:13px;padding-top:10px;color:#52745b;font-size:10px;font-weight:700}
+@keyframes appReadyNoticeIn{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:650px){.app-ready-notice{top:10px;padding:17px 17px 14px}.app-ready-notice h2{font-size:16px}.app-ready-notice p{font-size:12px}}
 
 /* Temporary full-app activation mode */
 body.app-activation-mode #sidebar,body.app-activation-mode header,body.app-activation-mode .topbar,body.app-activation-mode #userChip,body.app-activation-mode #menuBtn{display:none!important}
