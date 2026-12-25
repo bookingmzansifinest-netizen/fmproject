@@ -32,3 +32,17 @@ body.verification-mode #content{width:100%;min-height:100vh;display:flex;align-i
 
 /* One-time DSD organisation-profile notification */
 .dsd-profile-notice{position:fixed;z-index:10000;top:18px;left:50%;transform:translateX(-50%);width:min(620px,calc(100vw - 28px));padding:20px 22px 17px;background:#fff;border:1px solid #c9dfd2;border-left:5px solid #176747;border-radius:15px;box-shadow:0 16px 48px #102b2540;pointer-events:none;animation:dsdNoticeIn .35s ease-out}.dsd-profile-notice .dsd-notice-label{font-size:10px;font-weight:800;letter-spacing:.12em;color:#176747}.dsd-profile-notice h2{font-size:17px;margin:8px 0 7px;color:#173b2e}.dsd-profile-notice p{font-size:13px;line-height:1.6;color:#52685d;margin:0}.dsd-profile-notice .dsd-notice-footer{border-top:1px solid #e8efe9;margin-top:13px;padding-top:10px;color:#74877d;font-size:10px;font-weight:700}@keyframes dsdNoticeIn{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}@media(max-width:650px){.dsd-profile-notice{top:10px;padding:17px 17px 14px}.dsd-profile-notice h2{font-size:16px}.dsd-profile-notice p{font-size:12px}}
+
+/* Temporary full-app activation mode */
+body.app-activation-mode #sidebar,body.app-activation-mode header,body.app-activation-mode .topbar,body.app-activation-mode #userChip,body.app-activation-mode #menuBtn{display:none!important}
+body.app-activation-mode #content{width:100%;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px}
+.activation-screen{width:min(100%,640px);margin:auto;padding:36px 28px;text-align:center;background:#fff7f7;border:2px solid #dc2626;border-radius:22px;box-shadow:0 16px 46px rgba(127,29,29,.18);color:#7f1d1d}
+.activation-mark{width:66px;height:66px;margin:0 auto 20px;display:grid;place-items:center;border-radius:18px;background:#b91c1c;color:#fff;font-weight:900;font-size:24px}
+.activation-screen .eyebrow{color:#b91c1c;font-weight:800;letter-spacing:.12em;font-size:10px}
+.activation-screen h2{margin:12px 0 16px;color:#991b1b;font-size:clamp(24px,5vw,34px)}
+.activation-screen p{line-height:1.65;color:#7f1d1d}
+.activation-wait{font-weight:800;margin-top:20px!important}
+.activation-countdown{display:inline-block;margin:8px auto 0;padding:12px 24px;border-radius:12px;background:#b91c1c;color:#fff;font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.activation-caption{font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin:5px 0 16px!important;color:#991b1b!important}
+.activation-status{display:inline-block;padding:7px 13px;border-radius:20px;background:#fee2e2;color:#991b1b;font-size:11px;font-weight:800}
+@media(max-width:600px){.activation-screen{padding:28px 19px}.activation-screen h2{font-size:24px}.activation-countdown{font-size:30px}}
