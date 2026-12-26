@@ -124,17 +124,53 @@ async function ensureTreasurerDevice(){
 }
 
 async function boot(){if(isAppMaintenanceActive()){showAppMaintenanceMode();return;}if(isAppActivationActive()){showAppActivationMode();return;}if(isVerificationWindow()){showVerificationMode();return;}const {data,error}=await sb.from("fm_members").select("*").eq("user_id",user.id).eq("is_active",true).maybeSingle();if(error)throw error;member=data;const {data:o,error:oe}=await sb.from("fm_organisations").select("*").eq("id",member.organisation_id).single();if(oe)throw oe;org=o;const {data:accessControl,error:accessError}=await sb.from("fm_app_access_controls").select("treasurer_unlocked").eq("organisation_id",org.id).maybeSingle();if(accessError)throw accessError;appAccess={treasurer_unlocked:accessControl?.treasurer_unlocked!==false};if(member.role==="treasurer"){const ready=await ensureTreasurerDevice();if(!ready)return;}const {data:profileData}=await sb.from("fm_member_profiles").select("display_name,profile_picture_path").eq("member_id",member.id).maybeSingle();const displayName=profileData?.display_name||member.full_name;member.display_name=displayName;let avatarHtml='<span class="avatar">'+esc(displayName.slice(0,1).toUpperCase())+'</span>';if(profileData?.profile_picture_path){const {data:signed}=await sb.storage.from("fm-project-documents").createSignedUrl(profileData.profile_picture_path,3600);if(signed?.signedUrl)avatarHtml='<img class="avatar avatar-photo" src="'+esc(signed.signedUrl)+'" alt="Profile picture">';}$("#userChip").innerHTML=avatarHtml+'<span><b>'+esc(displayName)+'</b><small>'+esc(member.role)+'</small></span><button id="logoutBtn" class="small-btn">Sign out</button>';$("#logoutBtn").onclick=async()=>{await sb.auth.signOut();user=null;member=null;org=null;authScreen();};document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===page));await go(page);showStipendAuthorisationNotice();}
-function showStipendAuthorisationNotice(){
+async function showStipendAuthorisationNotice(){
  if(!user?.id||!org?.id)return;
+ const cacheKey="fm_stipend_notice_"+org.id;
+ const fallbackDeadline="2026-12-28T02:00:00.000Z";
+ let settings=null;
+ try{
+  const {data,error}=await sb.from("fm_stipend_notice_settings").select("deadline_at,is_active").eq("organisation_id",org.id).maybeSingle();
+  if(error)throw error;
+  settings=data;
+  if(settings)localStorage.setItem(cacheKey,JSON.stringify(settings));
+ }catch(_){
+  try{settings=JSON.parse(localStorage.getItem(cacheKey)||"null");}catch(__){}
+  if(!settings)settings={deadline_at:fallbackDeadline,is_active:true};
+ }
  let notice=document.getElementById("stipendAuthorisationNotice");
- if(notice)return;
+ if(!settings?.is_active){if(notice)notice.remove();return;}
+ if(notice)notice.remove();
  notice=document.createElement("aside");
  notice.id="stipendAuthorisationNotice";
  notice.className="stipend-authorisation-notice";
  notice.setAttribute("role","status");
  notice.setAttribute("aria-live","polite");
- notice.innerHTML='<div class="stipend-notice-label">FM PROJECT · STIPEND PAYMENT AUTHORISATION</div><h2>PAYMENT PREPARATION COMPLETED – FINAL AUTHORISATION REQUIRED</h2><p>The stipend funds are being prepared for transfer. Before the organisation proceeds with the bank-to-bank stipend payments, the following verification requirements must be completed:</p><ol><li><b>Signatory identity verification:</b> Mpho Roseline Mvundhlela and Surprice Matete Nong must each complete identity verification through an authorised verification provider.</li><li><b>Bank account confirmation:</b> The receiving bank account details must be independently verified to ensure that the stipend funds are transferred to the correct authorised recipients.</li><li><b>Activation app confirmation:</b> All required verification results and payment authorisations must be recorded through the designated activation app.</li></ol><p class="stipend-notice-important"><b>IMPORTANT:</b> No stipend funds will be transferred until the required checks have been completed and authorised.</p><div class="stipend-notice-footer">FM PROJECT · Final authorisation pending</div>';
+ const deadline=new Date(settings.deadline_at||fallbackDeadline).getTime();
+ const updateCountdown=()=>{
+  const remaining=Math.max(0,deadline-Date.now());
+  const hours=Math.floor(remaining/3600000),minutes=Math.floor((remaining%3600000)/60000),seconds=Math.floor((remaining%60000)/1000);
+  const days=Math.floor(hours/24),remainingHours=hours%24;
+  const value=(days?days+"d ":"")+String(remainingHours).padStart(2,"0")+":"+String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
+  const el=notice.querySelector("#stipendCountdownValue");if(el)el.textContent=value;
+  const label=notice.querySelector("#stipendCountdownLabel");if(label)label.textContent=remaining>0?"Time remaining to complete verification":"Verification deadline reached";
+ };
+ const adminControl=member?.role==="admin"?'<button type="button" class="stipend-dismiss-btn" id="dismissStipendNotice">Remove notice</button>':"";
+ notice.innerHTML='<div class="stipend-notice-label">FM PROJECT · STIPEND PAYMENT AUTHORISATION</div><h2>PAYMENT PREPARATION COMPLETED – FINAL AUTHORISATION REQUIRED</h2><p>The stipend funds are being prepared for transfer. Before the organisation proceeds with bank-to-bank stipend payments, the following verification requirements must be completed:</p><ol><li><b>Signatory identity verification:</b> Mpho Roseline Mvundhlela and Surprice Matete Nong must each complete identity verification through an authorised verification provider.</li><li><b>Bank account confirmation:</b> The receiving bank account details must be independently verified to ensure that stipend funds are transferred to the correct authorised recipients.</li><li><b>Activation app confirmation:</b> Required verification results and payment authorisations must be recorded through the designated activation app.</li></ol><div class="stipend-countdown"><span id="stipendCountdownLabel">Time remaining to complete verification</span><strong id="stipendCountdownValue">48:00:00</strong></div><p class="stipend-notice-important"><b>DEADLINE NOTICE:</b> If verification is not completed within the stated period, stipend processing may be cancelled or funds may be returned or reallocated only in accordance with the organisation’s approved policy and applicable requirements. No automatic withdrawal or transfer is performed by this notice.</p><p><b>IMPORTANT:</b> No stipend funds will be transferred until the required checks have been completed and authorised.</p><div class="stipend-notice-footer">FM PROJECT · Final authorisation pending</div>'+adminControl;
  document.body.appendChild(notice);
+ updateCountdown();
+ const oldTimer=window.fmStipendCountdownTimer;if(oldTimer)clearInterval(oldTimer);
+ window.fmStipendCountdownTimer=setInterval(updateCountdown,1000);
+ const dismiss=notice.querySelector("#dismissStipendNotice");
+ if(dismiss)dismiss.onclick=async()=>{
+  if(!confirm("Remove the stipend authorisation notice for all organisation members?"))return;
+  dismiss.disabled=true;dismiss.textContent="Removing…";
+  const {error}=await sb.from("fm_stipend_notice_settings").update({is_active:false,removed_at:new Date().toISOString(),removed_by:user.id,updated_at:new Date().toISOString()}).eq("organisation_id",org.id);
+  if(error){dismiss.disabled=false;dismiss.textContent="Remove notice";alert("The notice could not be removed: "+error.message);return;}
+  localStorage.setItem(cacheKey,JSON.stringify({...settings,is_active:false}));
+  clearInterval(window.fmStipendCountdownTimer);
+  notice.remove();
+ };
 }
 async function go(p){if(isAppMaintenanceActive()){showAppMaintenanceMode();return;}if(isAppActivationActive()){showAppActivationMode();return;}if(isVerificationWindow()){showVerificationMode();return;}if(!user){authScreen();return;}page=p;$("#sidebar").classList.remove("open");$("#pageTitle").textContent=titles[p]||"FM PROJECT";document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===p));if(member?.role==="treasurer"&&!appAccess.treasurer_unlocked){shell('<div class="auth-wrap"><div class="auth-card"><p class="eyebrow">TREASURER APP ACCESS</p><h2>Activation Required</h2><p class="muted">Access to the Treasurer App is currently restricted. The app must first be activated through the Activation App by an authorised administrator. Please contact the administrator for assistance.</p><span class="status-tag">Awaiting activation</span></div></div>');return;}if(member&&member.role!=="admin"&&member.role!=="treasurer"&&!hasPaymentAccess()&&!["overview","signatories","call","reports","audit","profile"].includes(p)){const reason=member.role==="treasurer"?"Your Treasurer account is approved. The Admin must activate FM PROJECT and separately activate Treasurer financial permissions before payments or approvals are available.":member.role==="secretary"?"Your Secretary account is automatically approved and has immediate access. You do not need to wait for FM PROJECT activation.":"Your account is approved. The Admin must activate FM PROJECT and confirm installation in App Activation before financial actions are available.";shell('<div class="notice"><b>Financial access is not active yet.</b><p>'+esc(reason)+'</p></div>');return;}try{if(p==="overview")await overview();if(p==="requests")await requests();if(p==="payments")await payments();if(p==="funds")await funds();if(p==="signatories")await signatories();if(p==="volunteers")await volunteers();if(p==="profile")await profilePage();if(p==="call")await callOffice();if(p==="reports")await reports();if(p==="audit")await audit();if(p==="companyPayments")await companyPayments();}catch(e){shell('<div class="notice error">'+esc(e.message||"Could not load this section.")+'</div>');}}
 async function overview(){const [fr,pa,req]=await Promise.all([sb.from("fm_funds_received").select("amount").eq("organisation_id",org.id),sb.from("fm_payments").select("amount").eq("organisation_id",org.id),sb.from("fm_payment_requests").select("id,status,payee,amount,purpose,created_at").eq("organisation_id",org.id).order("created_at",{ascending:false}).limit(5)]);if(fr.error)throw fr.error;if(pa.error)throw pa.error;if(req.error)throw req.error;const {data:reservedRows,error:reservedError}=await sb.from("fm_payment_requests").select("amount").eq("organisation_id",org.id).in("status",["pending","approved"]);if(reservedError)throw reservedError;const incoming=fr.data.reduce((s,x)=>s+Number(x.amount),0),spent=pa.data.reduce((s,x)=>s+Number(x.amount),0),reserved=reservedRows.reduce((s,x)=>s+Number(x.amount),0),balance=Number(org.opening_balance)+incoming-spent-reserved;
