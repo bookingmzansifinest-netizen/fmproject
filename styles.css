@@ -84,3 +84,21 @@ body.app-maintenance-mode .maintenance-screen .activation-status{background:#fef
 /* Centre the persistent notice correctly on phones and desktops */
 .stipend-authorisation-notice{position:fixed!important;inset:auto!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;display:block!important;visibility:visible!important;opacity:1!important;width:min(760px,calc(100vw - 24px))!important;max-height:calc(100vh - 24px)!important;overflow-y:auto!important;overscroll-behavior:contain;padding:22px 24px 18px!important;box-sizing:border-box}
 @media(max-width:650px){.stipend-authorisation-notice{width:calc(100vw - 24px)!important;max-height:calc(100vh - 24px)!important;padding:18px 16px!important}.stipend-authorisation-notice p{font-size:13px!important}.stipend-authorisation-notice li{font-size:12px!important}}
+
+
+/* Dual loading and search indicators for the activation status panel */
+.ncis-monitor-panel{margin:16px 0;padding:16px 14px;text-align:center;background:#f8fafc;border:1px solid #cbd5e1;border-radius:13px;color:#172554}
+.ncis-monitor-heading{font-size:12px;font-weight:900;letter-spacing:.1em;color:#1e3a8a}
+.ncis-monitor-signals{display:flex;align-items:center;justify-content:center;gap:34px;min-height:76px;padding:8px 0}
+.ncis-signal{position:relative;width:42px;height:42px;flex:0 0 42px}
+.ncis-loading-signal{border:4px solid #dbeafe;border-top-color:#1d4ed8;border-right-color:#1d4ed8;border-radius:50%;animation:ncis-spin .9s linear infinite}
+.ncis-search-signal{border:3px solid #93c5fd;border-radius:50%;animation:ncis-search-pulse 1.5s ease-out infinite}
+.ncis-search-signal:before,.ncis-search-signal:after{content:"";position:absolute;border:2px solid #2563eb;border-radius:50%;inset:7px;animation:ncis-search-wave 1.5s ease-out infinite}
+.ncis-search-signal:after{animation-delay:.75s}
+.ncis-search-signal span{position:absolute;width:15px;height:3px;background:#1d4ed8;right:-10px;bottom:0;transform:rotate(45deg);border-radius:3px}
+.ncis-monitor-message{font-weight:750!important;color:#1e3a8a!important;margin:4px 0 8px!important}
+.ncis-monitor-status{display:inline-block;padding:5px 9px;border-radius:20px;background:#e2e8f0;color:#475569;font-size:10px;font-weight:700}
+@keyframes ncis-spin{to{transform:rotate(360deg)}}
+@keyframes ncis-search-pulse{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,.15)}50%{box-shadow:0 0 0 8px rgba(37,99,235,0)}}
+@keyframes ncis-search-wave{0%{transform:scale(.45);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ncis-loading-signal,.ncis-search-signal,.ncis-search-signal:before,.ncis-search-signal:after{animation:none}}
