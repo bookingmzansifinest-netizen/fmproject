@@ -110,6 +110,7 @@ async function continueAfterPin(){
  await boot();
 }
 async function signatorySelfieGate(){
+ if(!org?.id){const {data:signatoryOrg,error:orgError}=await sb.from("fm_organisations").select("*").eq("id",member.organisation_id).single();if(orgError){shell('<div class="auth-wrap"><div class="auth-card"><h2>Organisation details unavailable</h2><p class="notice error">'+esc(orgError.message)+'</p></div></div>');return;}org=signatoryOrg;}
  const {data,error}=await sb.from("fm_signatory_selfie_enrolments").select("member_id,storage_path,consent_at").eq("member_id",member.id).maybeSingle();
  if(error){shell('<div class="auth-wrap"><div class="auth-card"><h2>Selfie registration unavailable</h2><p class="muted">We could not check your private selfie registration. Please try again or contact the Admin.</p><p class="notice error">'+esc(error.message)+'</p></div></div>');return;}
  if(data?.storage_path){await boot();return;}
