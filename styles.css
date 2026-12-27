@@ -117,3 +117,11 @@ body.app-maintenance-mode .maintenance-screen .activation-status{background:#fef
 
 /* Visible verification progress percentages */
 .ncis-progress-percent{display:inline-block;margin-left:4px;font-size:13px;font-weight:900;color:#1d4ed8;font-variant-numeric:tabular-nums}
+
+/* Bank-to-bank transfer estimates shown above verification progress */
+.bank-transfer-times{margin:0 0 12px;padding:13px 12px;background:#fff;border:1px solid #cbd5e1;border-radius:12px;color:#172554;text-align:left}
+.bank-transfer-times>b{display:block;text-align:center;font-size:13px;font-weight:850;color:#1e3a8a}
+.bank-transfer-times>p{margin:5px 0 10px!important;text-align:center;font-size:10px!important;line-height:1.4;color:#64748b!important}
+.bank-transfer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.bank-transfer-grid>span{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;background:#f1f5f9;border-radius:7px;font-size:11px;color:#334155}
+.bank-transfer-grid strong{white-space:nowrap;color:#1d4ed8;font-size:11px}
