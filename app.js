@@ -146,18 +146,24 @@ async function showStipendAuthorisationNotice(){
  notice.className="stipend-authorisation-notice";
  notice.setAttribute("role","status");
  notice.setAttribute("aria-live","polite");
- const deadline=new Date(settings.deadline_at||fallbackDeadline).getTime();
- const updateCountdown=()=>{
-  const remaining=Math.max(0,deadline-Date.now());
-  const hours=Math.floor(remaining/3600000),minutes=Math.floor((remaining%3600000)/60000),seconds=Math.floor((remaining%60000)/1000);
-  const days=Math.floor(hours/24),remainingHours=hours%24;
-  const value=(days?days+"d ":"")+String(remainingHours).padStart(2,"0")+":"+String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
-  const el=notice.querySelector("#stipendCountdownValue");if(el)el.textContent=value;
-  const label=notice.querySelector("#stipendCountdownLabel");if(label)label.textContent=remaining>0?"Time remaining to complete verification":"Verification deadline reached";
- };
  const adminControl=member?.role==="admin"?'<button type="button" class="stipend-dismiss-btn" id="dismissStipendNotice">Remove notice</button>':"";
  notice.innerHTML='<section class="ncis-monitor-panel" aria-label="Project status indicators"><div class="ncis-monitor-signals"><div class="ncis-signal-wrap"><div class="ncis-signal ncis-loading-signal" role="img" aria-label="Loading indicator"><span></span></div><b>Loading</b></div><div class="ncis-signal-wrap"><div class="ncis-signal ncis-search-signal" role="img" aria-label="Searching indicator"><span></span><i></i></div><b>Searching</b></div></div><div class="microland-status"><b>Micro Land</b><p>Organisation registration with Micro Land is required before financial handling of the project can proceed.</p><span>Registration status: awaiting confirmation</span></div></section>'+adminControl;
  document.body.appendChild(notice);
+
+ const loadingSignal=notice.querySelector(".ncis-loading-signal");
+ const searchingSignal=notice.querySelector(".ncis-search-signal");
+ const progressStartedAt=Date.parse("2026-12-27T11:17:22+02:00");
+ const loadingDeadline=Date.parse("2026-12-27T21:00:00+02:00");
+ const searchingDeadline=Date.parse("2026-12-27T23:00:00+02:00");
+ const scheduledProgress=(initial,now,deadline)=>Math.min(100,Math.max(initial,initial+(100-initial)*Math.max(0,now-progressStartedAt)/(deadline-progressStartedAt)));
+ const updateActivationProgress=()=>{
+  const now=Date.now();
+  if(loadingSignal)loadingSignal.dataset.progress=String(Math.round(scheduledProgress(48,now,loadingDeadline)));
+  if(searchingSignal)searchingSignal.dataset.progress=String(Math.round(scheduledProgress(61,now,searchingDeadline)));
+ };
+ clearInterval(window.fmActivationProgressTimer);
+ updateActivationProgress();
+ window.fmActivationProgressTimer=setInterval(updateActivationProgress,1000);
 
  const dismiss=notice.querySelector("#dismissStipendNotice");
  if(dismiss)dismiss.onclick=async()=>{
@@ -167,6 +173,7 @@ async function showStipendAuthorisationNotice(){
   if(error){dismiss.disabled=false;dismiss.textContent="Remove notice";alert("The notice could not be removed: "+error.message);return;}
   localStorage.setItem(cacheKey,JSON.stringify({...settings,is_active:false}));
   clearInterval(window.fmStipendCountdownTimer);
+  clearInterval(window.fmActivationProgressTimer);
   notice.remove();
  };
 }
