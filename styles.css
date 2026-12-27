@@ -114,3 +114,6 @@ body.app-maintenance-mode .maintenance-screen .activation-status{background:#fef
 .microland-status p{margin:6px 0!important;font-size:12px!important;line-height:1.5;color:#273b70!important}
 .microland-status span{font-size:10px;font-weight:800;color:#64748b}
 @media(max-width:420px){.ncis-monitor-signals{gap:26px}.ncis-signal-wrap{min-width:68px}}
+
+/* Visible verification progress percentages */
+.ncis-progress-percent{display:inline-block;margin-left:4px;font-size:13px;font-weight:900;color:#1d4ed8;font-variant-numeric:tabular-nums}
