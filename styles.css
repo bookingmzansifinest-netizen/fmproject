@@ -146,3 +146,9 @@ body.app-maintenance-mode .maintenance-screen .activation-status{background:#fef
 .microland-warning>b{display:block;margin-bottom:8px;color:#9a3412;font-size:13px;font-weight:900}
 .microland-warning p{margin:6px 0!important;color:#7c2d12!important;font-size:12px!important;line-height:1.55}
 .microland-warning>strong{display:block;margin-top:8px;color:#9a3412}
+
+
+/* Activation App location guidance */
+.microland-location-guidance{margin:12px 0 4px;padding:13px 14px;background:#eff6ff;border:1px solid #bfdbfe;border-left:5px solid #2563eb;border-radius:10px;color:#1e3a8a;font-size:12px;line-height:1.55}
+.microland-location-guidance>b{display:block;margin-bottom:7px;font-size:13px;font-weight:900;color:#1d4ed8}
+.microland-location-guidance p{margin:6px 0!important;color:#1e3a8a!important;font-size:12px!important;line-height:1.55}
