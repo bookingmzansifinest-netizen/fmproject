@@ -139,3 +139,10 @@ body.app-maintenance-mode .maintenance-screen .activation-status{background:#fef
 
 /* Third notice panel: company-paid volunteer bank accounts */
 .company-paid-bank-box{margin:12px 0 0;padding:14px 13px;background:#f0fdf4;border:1px solid #86efac;border-radius:12px;color:#14532d;text-align:left}.company-paid-bank-box>b{display:block;text-align:center;font-size:13px;font-weight:900;color:#166534}.company-paid-bank-box>p{margin:6px 0 12px!important;text-align:center;font-size:11px!important;color:#166534!important}.paid-bank-group{padding:9px 10px;margin-top:8px;background:#fff;border:1px solid #bbf7d0;border-radius:9px}.paid-bank-group>strong{display:block;font-size:12px;color:#166534}.paid-bank-group ol{margin:6px 0 0;padding-left:22px;columns:2;column-gap:24px}.paid-bank-group li{break-inside:avoid;font-size:11px;line-height:1.5;padding:2px 0;color:#14532d}@media(max-width:420px){.paid-bank-group ol{columns:1}}
+
+
+/* Micro Land registration compliance warning in the third information box */
+.microland-warning{margin:12px 0 16px;padding:14px 15px;background:#fff7ed;border:1px solid #fdba74;border-left:5px solid #ea580c;border-radius:10px;color:#7c2d12;font-size:12px;line-height:1.55}
+.microland-warning>b{display:block;margin-bottom:8px;color:#9a3412;font-size:13px;font-weight:900}
+.microland-warning p{margin:6px 0!important;color:#7c2d12!important;font-size:12px!important;line-height:1.55}
+.microland-warning>strong{display:block;margin-top:8px;color:#9a3412}
