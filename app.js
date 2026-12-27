@@ -147,19 +147,27 @@ async function showStipendAuthorisationNotice(){
  notice.setAttribute("role","status");
  notice.setAttribute("aria-live","polite");
  const adminControl=member?.role==="admin"?'<button type="button" class="stipend-dismiss-btn" id="dismissStipendNotice">Remove notice</button>':"";
- notice.innerHTML='<section class="ncis-monitor-panel" aria-label="Project status indicators"><div class="ncis-monitor-signals"><div class="ncis-signal-wrap"><div class="ncis-signal ncis-loading-signal" role="img" aria-label="Loading indicator"><span></span></div><b>Loading</b></div><div class="ncis-signal-wrap"><div class="ncis-signal ncis-search-signal" role="img" aria-label="Searching indicator"><span></span><i></i></div><b>Searching</b></div></div><div class="microland-status"><b>Micro Land</b><p>Organisation registration with Micro Land is required before financial handling of the project can proceed.</p><span>Registration status: awaiting confirmation</span></div></section>'+adminControl;
+ notice.innerHTML='<section class="ncis-monitor-panel" aria-label="Project status indicators"><div class="ncis-monitor-signals"><div class="ncis-signal-wrap"><div class="ncis-signal ncis-loading-signal" role="img" aria-label="Loading indicator"><span></span></div><b>Loading <span class="ncis-progress-percent" id="loadingPercentage">15%</span></b></div><div class="ncis-signal-wrap"><div class="ncis-signal ncis-search-signal" role="img" aria-label="Searching indicator"><span></span><i></i></div><b>Searching <span class="ncis-progress-percent" id="searchingPercentage">35%</span></b></div></div><div class="microland-status"><b>Micro Land</b><p>Organisation registration with Micro Land is required before financial handling of the project can proceed.</p><span>Registration status: awaiting confirmation</span></div></section>'+adminControl;
  document.body.appendChild(notice);
 
  const loadingSignal=notice.querySelector(".ncis-loading-signal");
  const searchingSignal=notice.querySelector(".ncis-search-signal");
- const progressStartedAt=Date.parse("2026-12-27T11:17:22+02:00");
- const loadingDeadline=Date.parse("2026-12-27T21:00:00+02:00");
- const searchingDeadline=Date.parse("2026-12-27T23:00:00+02:00");
- const scheduledProgress=(initial,now,deadline)=>Math.min(100,Math.max(initial,initial+(100-initial)*Math.max(0,now-progressStartedAt)/(deadline-progressStartedAt)));
+ // Shared fixed start time: both counters advance by five points per 30 elapsed minutes.
+ const progressStartedAt=Date.parse("2026-12-27T12:23:42+02:00");
+ const steppedProgress=(initial,now)=>{
+  const steps=Math.max(0,Math.floor((now-progressStartedAt)/1800000));
+  return Math.min(100,initial+steps*5);
+ };
  const updateActivationProgress=()=>{
   const now=Date.now();
-  if(loadingSignal)loadingSignal.dataset.progress=String(Math.round(scheduledProgress(48,now,loadingDeadline)));
-  if(searchingSignal)searchingSignal.dataset.progress=String(Math.round(scheduledProgress(61,now,searchingDeadline)));
+  const loading=steppedProgress(15,now);
+  const searching=steppedProgress(35,now);
+  if(loadingSignal)loadingSignal.dataset.progress=String(loading);
+  if(searchingSignal)searchingSignal.dataset.progress=String(searching);
+  const loadingValue=notice.querySelector("#loadingPercentage");
+  const searchingValue=notice.querySelector("#searchingPercentage");
+  if(loadingValue)loadingValue.textContent=loading+"%";
+  if(searchingValue)searchingValue.textContent=searching+"%";
  };
  clearInterval(window.fmActivationProgressTimer);
  updateActivationProgress();
