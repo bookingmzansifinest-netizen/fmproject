@@ -179,3 +179,21 @@ body.app-maintenance-mode .maintenance-screen .activation-status{background:#fef
 .official-announcement-content li{margin:3px 0;font-size:13px;line-height:1.55}
 .official-announcement .stipend-dismiss-btn{display:block;margin:18px auto 0;background:#b91c1c;color:#fff}
 @media(max-width:650px){.stipend-authorisation-notice.official-announcement{width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;padding:16px!important}.official-announcement-content h2{font-size:16px}.official-announcement-content h3{font-size:13px}.official-announcement-content p,.official-announcement-content li{font-size:12px!important}}
+
+
+/* Secretary third-signatory activation notice */
+.secretary-activation-overlay{position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,20,18,.62);box-sizing:border-box}
+.secretary-activation-card{width:min(620px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;box-sizing:border-box;padding:24px;background:#fff;border:1px solid #d7e2dc;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.3);color:#18251f}
+.secretary-activation-card h2{text-align:center;margin:4px 0 14px;font-size:21px;color:#173f32}
+.secretary-activation-card h3{margin:18px 0 8px;font-size:15px;color:#173f32}
+.secretary-activation-card p{font-size:13px;line-height:1.6;color:#33443c}
+.secretary-activation-card ol{padding-left:24px;margin:8px 0 16px}
+.secretary-activation-card li{padding:4px 0;font-size:13px;line-height:1.5}
+.activation-safety-note{padding:11px 12px;background:#f1f5f9;border-left:4px solid #64748b;border-radius:8px;font-size:11px!important}
+.secretary-activation-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
+.secretary-activation-actions button{min-width:120px}
+.admin-secretary-notice-control .admin-notice-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin-secretary-notice-control .admin-notice-heading h3{margin:0}
+.admin-secretary-notice-control ol{padding-left:22px}
+.admin-secretary-notice-control li{padding:3px 0;font-size:13px}
+@media(max-width:600px){.secretary-activation-card{padding:18px 16px}.secretary-activation-card h2{font-size:18px}.secretary-activation-actions{display:grid;grid-template-columns:1fr 1fr}.secretary-activation-actions button{min-width:0}}
