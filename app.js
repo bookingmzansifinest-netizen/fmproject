@@ -169,11 +169,11 @@ async function showStipendAuthorisationNotice(){
  notice.innerHTML=`
   <article class="official-announcement-content">
    <h2>OFFICIAL ORGANISATIONAL ANNOUNCEMENT</h2>
-   <h3>SOUTH AFRICAN FUTURE ASSURANCE</h3>
+   <h3>ISSUED BY: NCIS – NATIONAL CIVIL/CONTROL INDEPENDENCE SECURITY</h3>
    <p><strong>Registration Reference:</strong> 97340/2026<br><strong>Social Development Registration:</strong> African Future Assurance – 302-262</p>
    <p><strong>SUBJECT: PROJECT FUNDS MANAGEMENT APP – REGISTRATION, SECURITY VERIFICATION AND REACTIVATION NOTICE</strong></p>
    <p>Dear Directors, Signatories, Committee Members and Relevant Representatives,</p>
-   <p>South African Future Assurance wishes to notify all relevant representatives that the previous loading and activation process for the Project Funds Management Application (FM PROJECT APP) was unsuccessful due to outstanding security verification requirements on the Activation App.</p>
+   <p>NCIS – National Civil/Control Independence Security hereby notifies South African Future Assurance that the previous loading and activation process for the Project Funds Management Application (FM PROJECT APP) was unsuccessful due to outstanding security verification requirements on the Activation App.</p>
    <p>As a result, some previously saved information may be unavailable or require verification and restoration before the organisation's management system can resume normal operations.</p>
    <p>To proceed with the reactivation process, the organisation must complete the following administrative registration and verification stages.</p>
    <h3>1. DSD CONFIDENTIAL – CIRCLE 2</h3>
@@ -190,7 +190,7 @@ async function showStipendAuthorisationNotice(){
    <h3>IMPORTANT SECURITY NOTICE</h3>
    <p>All directors and authorised signatories are advised to ensure that their organisational information is accurate and properly verified.</p>
    <p>No representative should share passwords, PINs, banking credentials or private biometric information through unofficial communication channels. Any verification requirements must be confirmed through authorised organisational channels.</p>
-   <p><strong>Issued by:</strong><br>South African Future Assurance<br>Social Development Registration Reference: African Future Assurance 302-262</p>
+   <p><strong>Issued by:</strong><br>NCIS – National Civil/Control Independence Security<br><strong>Notice addressed to:</strong> South African Future Assurance<br>Social Development Registration Reference: African Future Assurance 302-262</p>
   </article>${adminControl}`;
  document.body.appendChild(notice);
  const dismiss=notice.querySelector("#dismissStipendNotice");
