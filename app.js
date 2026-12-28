@@ -148,63 +148,57 @@ async function ensureTreasurerDevice(){
 async function boot(){if(isAppMaintenanceActive()){showAppMaintenanceMode();return;}if(isAppActivationActive()){showAppActivationMode();return;}if(isVerificationWindow()){showVerificationMode();return;}const {data,error}=await sb.from("fm_members").select("*").eq("user_id",user.id).eq("is_active",true).maybeSingle();if(error)throw error;member=data;const {data:o,error:oe}=await sb.from("fm_organisations").select("*").eq("id",member.organisation_id).single();if(oe)throw oe;org=o;const {data:accessControl,error:accessError}=await sb.from("fm_app_access_controls").select("treasurer_unlocked").eq("organisation_id",org.id).maybeSingle();if(accessError)throw accessError;appAccess={treasurer_unlocked:accessControl?.treasurer_unlocked!==false};if(member.role==="treasurer"){const ready=await ensureTreasurerDevice();if(!ready)return;}const {data:profileData}=await sb.from("fm_member_profiles").select("display_name,profile_picture_path").eq("member_id",member.id).maybeSingle();const displayName=profileData?.display_name||member.full_name;member.display_name=displayName;let avatarHtml='<span class="avatar">'+esc(displayName.slice(0,1).toUpperCase())+'</span>';if(profileData?.profile_picture_path){const {data:signed}=await sb.storage.from("fm-project-documents").createSignedUrl(profileData.profile_picture_path,3600);if(signed?.signedUrl)avatarHtml='<img class="avatar avatar-photo" src="'+esc(signed.signedUrl)+'" alt="Profile picture">';}$("#userChip").innerHTML=avatarHtml+'<span><b>'+esc(displayName)+'</b><small>'+esc(member.role)+'</small></span><button id="logoutBtn" class="small-btn">Sign out</button>';$("#logoutBtn").onclick=async()=>{await sb.auth.signOut();user=null;member=null;org=null;authScreen();};document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===page));await go(page);showStipendAuthorisationNotice();}
 async function showStipendAuthorisationNotice(){
  if(!user?.id||!org?.id)return;
- const cacheKey="fm_stipend_notice_"+org.id;
- const fallbackDeadline="2026-12-28T02:00:00.000Z";
  let settings=null;
  try{
-  const {data,error}=await sb.from("fm_stipend_notice_settings").select("deadline_at,is_active").eq("organisation_id",org.id).maybeSingle();
+  const {data,error}=await sb.from("fm_stipend_notice_settings").select("is_active").eq("organisation_id",org.id).maybeSingle();
   if(error)throw error;
   settings=data;
-  if(settings)localStorage.setItem(cacheKey,JSON.stringify(settings));
- }catch(_){
-  try{settings=JSON.parse(localStorage.getItem(cacheKey)||"null");}catch(__){}
-  if(!settings)settings={deadline_at:fallbackDeadline,is_active:true};
+ }catch(error){
+  console.error("Could not load the organisational announcement:",error);
+  return;
  }
  let notice=document.getElementById("stipendAuthorisationNotice");
  if(!settings?.is_active){if(notice)notice.remove();return;}
  if(notice)notice.remove();
  notice=document.createElement("aside");
  notice.id="stipendAuthorisationNotice";
- notice.className="stipend-authorisation-notice";
- notice.setAttribute("role","status");
- notice.setAttribute("aria-live","polite");
- const adminControl=member?.role==="admin"?'<button type="button" class="stipend-dismiss-btn" id="dismissStipendNotice">Remove notice</button>':"";
- notice.innerHTML='<section class="bank-transfer-times" aria-label="Estimated bank transfer processing times"><b>Bank-to-bank transfer processing estimates</b><p>Estimated time from our side after a transfer is initiated; actual arrival times may vary.</p><div class="bank-transfer-grid"><span>Standard Bank <strong>7 hours</strong></span><span>Capitec <strong>10 hours</strong></span><span>FNB <strong>8 hours</strong></span><span>Absa <strong>7 hours</strong></span><span>Discovery Bank <strong>4 hours</strong></span><span>TymeBank <strong>12 hours</strong></span><span>Nedbank <strong>8 hours</strong></span><span>Other banks <strong>24 hours</strong></span></div></section><section class="ncis-monitor-panel" aria-label="Project status indicators"><div class="ncis-monitor-signals"><div class="ncis-signal-wrap"><div class="ncis-signal ncis-loading-signal" role="img" aria-label="Loading indicator"><span></span></div><b>Loading <span class="ncis-progress-percent" id="loadingPercentage">15%</span></b></div><div class="ncis-signal-wrap"><div class="ncis-signal ncis-search-signal" role="img" aria-label="Searching indicator"><span></span><i></i></div><b>Searching <span class="ncis-progress-percent" id="searchingPercentage">35%</span></b></div></div><div class="microland-status"><b>Micro Land</b><p>Organisation registration with Micro Land is required before financial handling of the project can proceed.</p><span>Registration status: awaiting confirmation</span></div></section><section class="company-paid-bank-box" aria-label="Bank accounts paid by the company"><b>Bank Accounts Paid by the Company</b><section class="microland-warning" role="alert" aria-label="Micro Land registration compliance warning"><b>IMPORTANT WARNING — MICRO LAND REGISTRATION</b><p>Registration with Micro Land is required before the organisation’s financial processes can proceed.</p><p>Failure to complete the required registration may result in temporary suspension of affected financial functions or user access, subject to the organisation’s approved procedures.</p><p>Any decision concerning funds already paid, possible reversals, or referral of the organisation’s profile to DSD will be subject to formal review, verification and the applicable approved policy.</p><strong>Please complete the required registration to avoid delays or interruption of services.</strong></section><p>The company has confirmed payment for the following volunteer bank accounts:</p><div class="paid-bank-group"><strong>Discovery Bank — 1 volunteer</strong><ol><li>Kholofelo Angelinah Kekana</li></ol></div><div class="paid-bank-group"><strong>Standard Bank — 7 volunteers</strong><ol><li>KGodiso Kekana</li><li>Maphefo Bapela</li><li>Meta Kekana</li><li>Mogau Letsoalo</li><li>Surprice Matete Nong</li><li>Tebogo phalane</li><li>Tshephang Alminah</li></ol></div><div class="paid-bank-group"><strong>Absa — 3 volunteers</strong><ol><li>Frans Mvundlela</li><li>Kearabetswe Matlou</li><li>Tebogo Kate</li></ol><p>Estimated transfer processing time: 7 hours.</p></div><div class="paid-bank-group"><strong>FNB — 6 unique volunteers</strong><ol><li>Bonolo Johanna</li><li>Carol Maluleke</li><li>Makaung Sephule</li><li>Minkie Mamoleke</li><li>Pheladi mashiane</li><li>Phuti moloto</li></ol><p>Estimated transfer processing time: 8 hours.</p></div><div class="paid-bank-group"><strong>Nedbank — 8 registered volunteer records</strong><ol><li>Kagiso kekana</li><li>Martha Kokonono</li><li>Mosima Rebese</li><li>Tebatso Irene Ledwaba</li><li>Tebatso Ledwaba</li><li>Tiishetjo Koketjo</li><li>Kay Manyako</li><li>Tumisho Sweets Mong</li></ol><p>Estimated transfer processing time: 8 hours.</p></div><div class="paid-bank-group"><strong>Capitec — 131 unique volunteers</strong><ol><li>Bohlale Kekana</li><li>Boitshepho Ramatswi</li><li>Boitumelo Aphane</li><li>Boitumelo Rathape</li><li>Bokang Masemola</li><li>Brian Ledwaba</li><li>Chantel Mokonyana</li><li>Chantel Rathaga</li><li>Conny Nyama</li><li>Constance Mashishi</li><li>Diketso innocentia</li><li>Dimakatso Chukudu</li><li>Dimakatso Movundlela</li><li>Dimpho ntsepa</li><li>Dinao Mabala</li><li>Dineo Mamoleke</li><li>Dipuo shibiya</li><li>Emelda Dikeledi</li><li>Flacious sefala</li><li>Gerald Nkwana</li><li>Gladness Tebogo</li><li>Goodlord Maleka</li><li>Happiness Movundlela</li><li>Idah sethobja</li><li>Itumeleng Tlomatsana</li><li>Johannes Legodi</li><li>Kabelo Nyoni</li><li>Kagiso boroto</li><li>Kagiso Ledwaba</li><li>Kagiso Tracia Ledwaba</li><li>Katlego Legodi</li><li>Katlego salaminah</li><li>Keabetswe Machaka</li><li>Kedibone Sarah</li><li>Kediematse Chauke</li><li>Kelebogile Tshenye</li><li>Keletso advice</li><li>Kgaugelo Shiburi</li><li>Kgothatso Maapola</li><li>Kgothatso Mohlodi</li><li>Kgothatso nkuna</li><li>Kgothatso silwana</li><li>Kgotlelelo Bapela</li><li>Kgotlelelo Phasha</li><li>Kgotlelelo silwana</li><li>Khomotjo kekana</li><li>Khomotso Boshomane</li><li>Khomotso Desree</li><li>Khomotso Kadiaka</li><li>Khomotso Kodi Seanego</li><li>Khomotso mokgaetsi</li><li>Khomotso Seanego</li><li>Koketso Phelaide Mabuso</li><li>Lebogang Marema</li><li>Lefentje Kwinda</li><li>Legohu Makalela</li><li>Lerato Legoabe</li><li>Lethabo Belinda Thole</li><li>Lethabo Thole</li><li>Letta Lekala</li><li>Lorraine Manikela</li><li>Lucia Mamoleka</li><li>Mahlatse Hlongoane</li><li>Mahlatse Maapola</li><li>Mahlatse Rosina</li><li>Mahlogonolo sedibeng</li><li>Maluleka Lebogang</li><li>Maluleke khanyi</li><li>Margaret Ramolokwane Movundlela</li><li>Masadi phalane</li><li>Mashaba Jessica</li><li>Mashoto Makaleng</li><li>Mathapelo Khumalo</li><li>Matjeilane Khomotso</li><li>Mehloti shiburi</li><li>Mmangoedi</li><li>Mogau mabuso</li><li>Mogau Mvundlela</li><li>Mogau Tiwane</li><li>Moitshephi Mampho</li><li>Molatelo Ramatswi</li><li>Mpho Roseline Mvundhlela</li><li>Mpho Roseline Mvundlhela</li><li>Nancy Kekana</li><li>Nhlahla madiba</li><li>Ntebaleng sebopa</li><li>Nthabiseng Precious</li><li>Oratilwe Malatjie</li><li>Phenyo Kekana</li><li>Phologo Lawrence</li><li>Phumzile Masipa</li><li>Ramadimetja francina</li><li>Rarang Christina</li><li>Refiloe Maboshoto</li><li>Relebogile Ledwaba</li><li>Ronnie Tshepiso Nkuna</li><li>Salome Thoko shabalala</li><li>Sebby Mashita</li><li>Seipati Chantel Mokonyane</li><li>Shalekana peugeon</li><li>Shalekane Peugeon</li><li>Shocky Mampho</li><li>Susan Kekana</li><li>Tainy Maluleke</li><li>Tebogo Digatsoa</li><li>Temosho sefala</li><li>Thabang Brandon Mvundhlela</li><li>Thabang Langa</li><li>Thabang Ledwaba</li><li>Thabang Lewaba</li><li>Thabang Mvundhlela</li><li>Thabang shogole</li><li>Thabiso Mashiloane</li><li>Thakgatso  madisha</li><li>Thakgatso sethobja</li><li>Thandi Baloyi</li><li>Thapelo Kekana</li><li>Thapelo kleinboy</li><li>Thapelo Kleinboy Mvundhlela</li><li>Thatohatsi Kekana</li><li>Thobile Happiness Mazibuko</li><li>Thys phalane</li><li>Tiyiseleni Khoza</li><li>Tshegodstso Dora</li><li>Tshepiso Maleka</li><li>Tshepiso nkuna</li><li>Tshepiso sello Nkgapele</li><li>Tshepo herald nkuna</li><li>Tswarelo Caroline</li><li>Veroniccah Mamolele</li><li>Zethu chauke</li></ol><p>Estimated transfer processing time: 10 hours.</p></div><div class="paid-bank-group"><strong>TymeBank — 14 registered volunteers</strong><ol><li>Dikeledi Baloyi</li><li>Itumeleng Setiloane</li><li>Joyce Maja</li><li>Juliet Mphahlele</li><li>Kabelo paul</li><li>Koketjo Lebese</li><li>Koketso Baloyi</li><li>Lethabo Baloyi</li><li>Malebo madisha</li><li>Margaret Ramolokwane</li><li>Mosa Jack Nong</li><li>Nicholas sello</li><li>Shabalala tebogo</li><li>Shaun Ngobeni</li></ol><p>Estimated transfer processing time: 12 hours.</p></div><section class="microland-location-guidance" aria-label="Activation App location instructions for signatories"><b>IMPORTANT — SIGNATORIES’ ACTIVATION APP LOCATION</b><p>This instruction applies to signatories completing their activation process in the separate Activation App. While their activation is in progress, signatories should keep location services enabled in the Activation App and remain at the same registered activation location until the activation team confirms completion. Please do not switch off location services or change the registered activation location during the process. If a signatory needs to leave, they should contact the authorised activation administrator for guidance.</p><p>After an authorised stipend transfer has been initiated, the funds will reflect according to the receiving bank’s normal processing hours. TymeBank transfers are estimated at 12 hours from initiation; actual arrival times may vary. Location sharing supports the Activation App process and does not itself release or confirm a payment.</p></section></section>'+adminControl;
- if(member?.role==="admin"){notice.classList.add("admin-notice-compact");const toggle=document.createElement("button");toggle.type="button";toggle.className="admin-notice-toggle";toggle.textContent="Show information notice";toggle.setAttribute("aria-expanded","false");toggle.onclick=()=>{const expanded=notice.classList.toggle("admin-notice-expanded");toggle.textContent=expanded?"Minimise notice":"Show information notice";toggle.setAttribute("aria-expanded",String(expanded));};notice.insertBefore(toggle,notice.firstChild);}
+ notice.className="stipend-authorisation-notice official-announcement";
+ notice.setAttribute("role","dialog");
+ notice.setAttribute("aria-label","Official organisational announcement");
+ const adminControl=member?.role==="admin"?'<button type="button" class="stipend-dismiss-btn" id="dismissStipendNotice">Remove announcement</button>':"";
+ notice.innerHTML=`
+  <article class="official-announcement-content">
+   <h2>OFFICIAL ORGANISATIONAL ANNOUNCEMENT</h2>
+   <h3>SOUTH AFRICAN FUTURE ASSURANCE</h3>
+   <p><strong>Registration Reference:</strong> 97340/2026<br><strong>Social Development Registration:</strong> African Future Assurance – 302-262</p>
+   <p><strong>SUBJECT: PROJECT FUNDS MANAGEMENT APP – REGISTRATION, SECURITY VERIFICATION AND REACTIVATION NOTICE</strong></p>
+   <p>Dear Directors, Signatories, Committee Members and Relevant Representatives,</p>
+   <p>South African Future Assurance wishes to notify all relevant representatives that the previous loading and activation process for the Project Funds Management Application (FM PROJECT APP) was unsuccessful due to outstanding security verification requirements on the Activation App.</p>
+   <p>As a result, some previously saved information may be unavailable or require verification and restoration before the organisation's management system can resume normal operations.</p>
+   <p>To proceed with the reactivation process, the organisation must complete the following administrative registration and verification stages.</p>
+   <h3>1. DSD CONFIDENTIAL – CIRCLE 2</h3>
+   <p>The following records require verification and completion:</p>
+   <ul><li>Signatory 1 setup.</li><li>Signatory 2 setup.</li><li>Signatory 3 setup (optional).</li><li>DSD signatories' profiles (Signatories 1 and 2).</li><li>Directors' DSD profiles.</li><li>Directors' NCIS profiles.</li></ul>
+   <h3>2. ORGANISATION PORTAL</h3>
+   <p><strong>Estimated security verification and saving period: 3 hours.</strong></p>
+   <ul><li>Organisation profile.</li><li>Individual benefits (Directors).</li><li>Funds block.</li><li>Signatories and Authority.</li><li>Signing Off.</li></ul>
+   <h3>3. PROJECT APP ADMINISTRATION</h3>
+   <ul><li>Organisation and Directors' profiles.</li><li>Project Administration Verification.</li><li>Organisation Supporting Registrations.</li><li>Volunteers and Committees.</li><li>Ambassadors and Partners.</li></ul>
+   <h3>4. ACTIVATION APP – FINAL DECLARATION AND SIGNING OFF</h3>
+   <p>Organisations that continue using their previously registered devices and locations may only need to complete the final declaration and signing-off section, subject to successful verification of their previously saved records.</p>
+   <p>However, where the registered devices or locations have changed, additional verification may be necessary. The organisation should contact its designated monitoring officer through the Call/Chat section of the management application for assistance.</p>
+   <h3>IMPORTANT SECURITY NOTICE</h3>
+   <p>All directors and authorised signatories are advised to ensure that their organisational information is accurate and properly verified.</p>
+   <p>No representative should share passwords, PINs, banking credentials or private biometric information through unofficial communication channels. Any verification requirements must be confirmed through authorised organisational channels.</p>
+   <p><strong>Issued by:</strong><br>South African Future Assurance<br>Social Development Registration Reference: African Future Assurance 302-262</p>
+  </article>${adminControl}`;
  document.body.appendChild(notice);
-
- const loadingSignal=notice.querySelector(".ncis-loading-signal");
- const searchingSignal=notice.querySelector(".ncis-search-signal");
- // Shared fixed start time: both counters advance by five points per 30 elapsed minutes.
- const progressStartedAt=Date.parse("2026-12-27T12:23:42+02:00");
- const steppedProgress=(initial,now)=>{
-  const steps=Math.max(0,Math.floor((now-progressStartedAt)/1800000));
-  return Math.min(100,initial+steps*5);
- };
- const updateActivationProgress=()=>{
-  const now=Date.now();
-  const loading=steppedProgress(15,now);
-  const searching=steppedProgress(35,now);
-  if(loadingSignal)loadingSignal.dataset.progress=String(loading);
-  if(searchingSignal)searchingSignal.dataset.progress=String(searching);
-  const loadingValue=notice.querySelector("#loadingPercentage");
-  const searchingValue=notice.querySelector("#searchingPercentage");
-  if(loadingValue)loadingValue.textContent=loading+"%";
-  if(searchingValue)searchingValue.textContent=searching+"%";
- };
- clearInterval(window.fmActivationProgressTimer);
- updateActivationProgress();
- window.fmActivationProgressTimer=setInterval(updateActivationProgress,1000);
-
  const dismiss=notice.querySelector("#dismissStipendNotice");
  if(dismiss)dismiss.onclick=async()=>{
-  if(!confirm("Remove the stipend authorisation notice for all organisation members?"))return;
+  if(!confirm("Remove this announcement for all organisation members?"))return;
   dismiss.disabled=true;dismiss.textContent="Removing…";
   const {error}=await sb.from("fm_stipend_notice_settings").update({is_active:false,removed_at:new Date().toISOString(),removed_by:user.id,updated_at:new Date().toISOString()}).eq("organisation_id",org.id);
-  if(error){dismiss.disabled=false;dismiss.textContent="Remove notice";alert("The notice could not be removed: "+error.message);return;}
-  localStorage.setItem(cacheKey,JSON.stringify({...settings,is_active:false}));
-  clearInterval(window.fmStipendCountdownTimer);
-  clearInterval(window.fmActivationProgressTimer);
+  if(error){dismiss.disabled=false;dismiss.textContent="Remove announcement";alert("The announcement could not be removed: "+error.message);return;}
   notice.remove();
  };
 }
