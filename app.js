@@ -145,67 +145,52 @@ async function ensureTreasurerDevice(){
  return false;
 }
 
-async function boot(){if(isAppMaintenanceActive()){showAppMaintenanceMode();return;}if(isAppActivationActive()){showAppActivationMode();return;}if(isVerificationWindow()){showVerificationMode();return;}const {data,error}=await sb.from("fm_members").select("*").eq("user_id",user.id).eq("is_active",true).maybeSingle();if(error)throw error;member=data;const {data:o,error:oe}=await sb.from("fm_organisations").select("*").eq("id",member.organisation_id).single();if(oe)throw oe;org=o;const {data:accessControl,error:accessError}=await sb.from("fm_app_access_controls").select("treasurer_unlocked,secretary_unlocked,signatory_roles_maintenance").eq("organisation_id",org.id).maybeSingle();if(accessError)throw accessError;appAccess={treasurer_unlocked:accessControl?.treasurer_unlocked!==false,secretary_unlocked:accessControl?.secretary_unlocked!==false,signatory_roles_maintenance:accessControl?.signatory_roles_maintenance===true};if(appAccess.signatory_roles_maintenance&&member.role!=="admin"){document.body.classList.add("app-maintenance-mode");$("#pageTitle").textContent="Signatory role maintenance";shell('<div class="activation-screen maintenance-screen"><div class="activation-mark">FM</div><p class="eyebrow">FM PROJECT · SIGNATORY ROLE UPDATE</p><h2>FM PROJECT IS UNDER MAINTENANCE</h2><p>We are adding and updating signatory roles. The application will be available again when the role update process is completed.</p><span class="activation-status">Adding and updating signatory roles</span></div>');return;}if(member.role==="treasurer"){const ready=await ensureTreasurerDevice();if(!ready)return;}const {data:profileData}=await sb.from("fm_member_profiles").select("display_name,profile_picture_path").eq("member_id",member.id).maybeSingle();const displayName=profileData?.display_name||member.full_name;member.display_name=displayName;let avatarHtml='<span class="avatar">'+esc(displayName.slice(0,1).toUpperCase())+'</span>';if(profileData?.profile_picture_path){const {data:signed}=await sb.storage.from("fm-project-documents").createSignedUrl(profileData.profile_picture_path,3600);if(signed?.signedUrl)avatarHtml='<img class="avatar avatar-photo" src="'+esc(signed.signedUrl)+'" alt="Profile picture">';}$("#userChip").innerHTML=avatarHtml+'<span><b>'+esc(displayName)+'</b><small>'+esc(member.role)+'</small></span><button id="logoutBtn" class="small-btn">Sign out</button>';$("#logoutBtn").onclick=async()=>{await sb.auth.signOut();user=null;member=null;org=null;authScreen();};document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===page));await go(page);showStipendAuthorisationNotice();}
-async function showStipendAuthorisationNotice(){
- if(!user?.id||!org?.id)return;
- let settings=null;
- try{
-  const {data,error}=await sb.from("fm_stipend_notice_settings").select("is_active").eq("organisation_id",org.id).maybeSingle();
-  if(error)throw error;
-  settings=data;
- }catch(error){
-  console.error("Could not load the organisational announcement:",error);
-  return;
- }
- let notice=document.getElementById("stipendAuthorisationNotice");
- if(!settings?.is_active){if(notice)notice.remove();return;}
- if(notice)notice.remove();
- notice=document.createElement("aside");
- notice.id="stipendAuthorisationNotice";
- notice.className="stipend-authorisation-notice official-announcement";
+async function boot(){if(isAppMaintenanceActive()){showAppMaintenanceMode();return;}if(isAppActivationActive()){showAppActivationMode();return;}if(isVerificationWindow()){showVerificationMode();return;}const {data,error}=await sb.from("fm_members").select("*").eq("user_id",user.id).eq("is_active",true).maybeSingle();if(error)throw error;member=data;const {data:o,error:oe}=await sb.from("fm_organisations").select("*").eq("id",member.organisation_id).single();if(oe)throw oe;org=o;const {data:accessControl,error:accessError}=await sb.from("fm_app_access_controls").select("treasurer_unlocked,secretary_unlocked,signatory_roles_maintenance").eq("organisation_id",org.id).maybeSingle();if(accessError)throw accessError;appAccess={treasurer_unlocked:accessControl?.treasurer_unlocked!==false,secretary_unlocked:accessControl?.secretary_unlocked!==false,signatory_roles_maintenance:accessControl?.signatory_roles_maintenance===true};if(appAccess.signatory_roles_maintenance&&member.role!=="admin"){document.body.classList.add("app-maintenance-mode");$("#pageTitle").textContent="Signatory role maintenance";shell('<div class="activation-screen maintenance-screen"><div class="activation-mark">FM</div><p class="eyebrow">FM PROJECT · SIGNATORY ROLE UPDATE</p><h2>FM PROJECT IS UNDER MAINTENANCE</h2><p>We are adding and updating signatory roles. The application will be available again when the role update process is completed.</p><span class="activation-status">Adding and updating signatory roles</span></div>');return;}if(member.role==="treasurer"){const ready=await ensureTreasurerDevice();if(!ready)return;}const {data:profileData}=await sb.from("fm_member_profiles").select("display_name,profile_picture_path").eq("member_id",member.id).maybeSingle();const displayName=profileData?.display_name||member.full_name;member.display_name=displayName;let avatarHtml='<span class="avatar">'+esc(displayName.slice(0,1).toUpperCase())+'</span>';if(profileData?.profile_picture_path){const {data:signed}=await sb.storage.from("fm-project-documents").createSignedUrl(profileData.profile_picture_path,3600);if(signed?.signedUrl)avatarHtml='<img class="avatar avatar-photo" src="'+esc(signed.signedUrl)+'" alt="Profile picture">';}$("#userChip").innerHTML=avatarHtml+'<span><b>'+esc(displayName)+'</b><small>'+esc(member.role)+'</small></span><button id="logoutBtn" class="small-btn">Sign out</button>';$("#logoutBtn").onclick=async()=>{await sb.auth.signOut();user=null;member=null;org=null;authScreen();};document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===page));await go(page);if(member.role==="secretary")showSecretaryThirdSignatoryNotice();}
+function showSecretaryThirdSignatoryNotice(){
+ if(member?.role!=="secretary")return;
+ document.getElementById("secretaryThirdSignatoryNotice")?.remove();
+ const notice=document.createElement("div");
+ notice.id="secretaryThirdSignatoryNotice";
+ notice.className="secretary-activation-overlay";
  notice.setAttribute("role","dialog");
- notice.setAttribute("aria-label","Official organisational announcement");
- const adminControl=member?.role==="admin"?'<button type="button" class="stipend-dismiss-btn" id="dismissStipendNotice">Remove announcement</button>':"";
+ notice.setAttribute("aria-modal","true");
+ notice.setAttribute("aria-labelledby","secretaryActivationTitle");
  notice.innerHTML=`
-  <article class="official-announcement-content">
-   <h2>OFFICIAL ORGANISATIONAL ANNOUNCEMENT</h2>
-   <h3>ISSUED BY: NCIS – NATIONAL CIVIL/CONTROL INDEPENDENCE SECURITY</h3>
-   <p><strong>Registration Reference:</strong> 97340/2026<br><strong>Social Development Registration:</strong> African Future Assurance – 302-262</p>
-   <p><strong>SUBJECT: PROJECT FUNDS MANAGEMENT APP – REGISTRATION, SECURITY VERIFICATION AND REACTIVATION NOTICE</strong></p>
-   <p>Dear Directors, Signatories, Committee Members and Relevant Representatives,</p>
-   <p>NCIS – National Civil/Control Independence Security hereby notifies South African Future Assurance that the previous loading and activation process for the Project Funds Management Application (FM PROJECT APP) was unsuccessful due to outstanding security verification requirements on the Activation App.</p>
-   <p>As a result, some previously saved information may be unavailable or require verification and restoration before the organisation's management system can resume normal operations.</p>
-   <p>To proceed with the reactivation process, the organisation must complete the following administrative registration and verification stages.</p>
-   <h3>1. DSD CONFIDENTIAL – CIRCLE 2</h3>
-   <p>The following records require verification and completion:</p>
-   <ul><li>Signatory 1 setup.</li><li>Signatory 2 setup.</li><li>Signatory 3 setup (optional).</li><li>DSD signatories' profiles (Signatories 1 and 2).</li><li>Directors' DSD profiles.</li><li>Directors' NCIS profiles.</li></ul>
-   <h3>2. ORGANISATION PORTAL</h3>
-   <p><strong>Estimated security verification and saving period: 3 hours.</strong></p>
-   <ul><li>Organisation profile.</li><li>Individual benefits (Directors).</li><li>Funds block.</li><li>Signatories and Authority.</li><li>Signing Off.</li></ul>
-   <h3>3. PROJECT APP ADMINISTRATION</h3>
-   <ul><li>Organisation and Directors' profiles.</li><li>Project Administration Verification.</li><li>Organisation Supporting Registrations.</li><li>Volunteers and Committees.</li><li>Ambassadors and Partners.</li></ul>
-   <h3>4. ACTIVATION APP – FINAL DECLARATION AND SIGNING OFF</h3>
-   <p>Organisations that continue using their previously registered devices and locations may only need to complete the final declaration and signing-off section, subject to successful verification of their previously saved records.</p>
-   <p>However, where the registered devices or locations have changed, additional verification may be necessary. The organisation should contact its designated monitoring officer through the Call/Chat section of the management application for assistance.</p>
-   <h3>IMPORTANT SECURITY NOTICE</h3>
-   <p>All directors and authorised signatories are advised to ensure that their organisational information is accurate and properly verified.</p>
-   <p>No representative should share passwords, PINs, banking credentials or private biometric information through unofficial communication channels. Any verification requirements must be confirmed through authorised organisational channels.</p>
-   <p><strong>Issued by:</strong><br>NCIS – National Civil/Control Independence Security<br><strong>Notice addressed to:</strong> South African Future Assurance<br>Social Development Registration Reference: African Future Assurance 302-262</p>
-  </article>${adminControl}`;
+  <section class="secretary-activation-card">
+   <p class="eyebrow">FM PROJECT · SECRETARY ROLE ACTIVATION</p>
+   <h2 id="secretaryActivationTitle">Third Signatory Activation</h2>
+   <p>As the organisation's Secretary, you are required to complete the third-signatory activation stage after Signatories 1 and 2 have completed their sections.</p>
+   <p>Continue from the activation progress already completed by Signatories 1 and 2. Complete the remaining steps using the organisation's designated Activation App, on the same registered device, together with the Chairperson.</p>
+   <h3>Sections to complete</h3>
+   <ol>
+    <li>Admin profile</li>
+    <li>Signatories verification</li>
+    <li>NCIS profile</li>
+    <li>DSD profile</li>
+    <li>Directors profile</li>
+    <li>Declaration and signing off</li>
+   </ol>
+   <p class="activation-safety-note">Complete profile checks only through the organisation's authorised systems. Do not share passwords, PINs, banking credentials or private verification codes in FM PROJECT chat or with anyone claiming to provide support.</p>
+   <div class="secretary-activation-actions">
+    <button type="button" class="secondary-btn" id="secretaryNoticeLogout">Log out</button>
+    <button type="button" class="primary-btn" id="secretaryNoticeContinue">Continue to FM PROJECT</button>
+   </div>
+  </section>`;
  document.body.appendChild(notice);
- const dismiss=notice.querySelector("#dismissStipendNotice");
- if(dismiss)dismiss.onclick=async()=>{
-  if(!confirm("Remove this announcement for all organisation members?"))return;
-  dismiss.disabled=true;dismiss.textContent="Removing…";
-  const {error}=await sb.from("fm_stipend_notice_settings").update({is_active:false,removed_at:new Date().toISOString(),removed_by:user.id,updated_at:new Date().toISOString()}).eq("organisation_id",org.id);
-  if(error){dismiss.disabled=false;dismiss.textContent="Remove announcement";alert("The announcement could not be removed: "+error.message);return;}
-  notice.remove();
- };
+ notice.querySelector("#secretaryNoticeContinue").onclick=()=>notice.remove();
+ notice.querySelector("#secretaryNoticeLogout").onclick=async()=>{await sb.auth.signOut();user=null;member=null;org=null;notice.remove();authScreen();};
 }
+
 async function go(p){if(isAppMaintenanceActive()){showAppMaintenanceMode();return;}if(isAppActivationActive()){showAppActivationMode();return;}if(isVerificationWindow()){showVerificationMode();return;}if(!user){authScreen();return;}page=p;$("#sidebar").classList.remove("open");$("#pageTitle").textContent=titles[p]||"FM PROJECT";document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===p));if(member?.role==="secretary"&&!appAccess.secretary_unlocked){shell('<div class="auth-wrap"><div class="auth-card"><h2>Secretary app access is locked</h2><p class="muted">The Chairperson must unlock the Secretary app before you can continue.</p></div></div>');return;}if(member?.role==="secretary"&&!appAccess.secretary_unlocked){shell('<div class="auth-wrap"><div class="auth-card"><h2>Secretary app access is locked</h2><p class="muted">The Chairperson must unlock the Secretary app before you can continue.</p></div></div>');return;}if(member?.role==="treasurer"&&!appAccess.treasurer_unlocked){shell('<div class="auth-wrap"><div class="auth-card"><p class="eyebrow">TREASURER APP ACCESS</p><h2>Activation Required</h2><p class="muted">Access to the Treasurer App is currently restricted. The app must first be activated through the Activation App by an authorised administrator. Please contact the administrator for assistance.</p><span class="status-tag">Awaiting activation</span></div></div>');return;}if(member&&member.role!=="admin"&&member.role!=="treasurer"&&!hasPaymentAccess()&&!["overview","signatories","call","reports","audit","profile"].includes(p)){const reason=member.role==="treasurer"?"Your Treasurer account is approved. The Admin must activate FM PROJECT and separately activate Treasurer financial permissions before payments or approvals are available.":member.role==="secretary"?"Your Secretary account is automatically approved and has immediate access. You do not need to wait for FM PROJECT activation.":"Your account is approved. The Admin must activate FM PROJECT and confirm installation in App Activation before financial actions are available.";shell('<div class="notice"><b>Financial access is not active yet.</b><p>'+esc(reason)+'</p></div>');return;}try{if(p==="overview")await overview();if(p==="requests")await requests();if(p==="payments")await payments();if(p==="funds")await funds();if(p==="signatories")await signatories();if(p==="volunteers")await volunteers();if(p==="profile")await profilePage();if(p==="call")await callOffice();if(p==="reports")await reports();if(p==="audit")await audit();if(p==="companyPayments")await companyPayments();}catch(e){shell('<div class="notice error">'+esc(e.message||"Could not load this section.")+'</div>');}}
 async function overview(){const [fr,pa,req]=await Promise.all([sb.from("fm_funds_received").select("amount").eq("organisation_id",org.id),sb.from("fm_payments").select("amount").eq("organisation_id",org.id),sb.from("fm_payment_requests").select("id,status,payee,amount,purpose,created_at").eq("organisation_id",org.id).order("created_at",{ascending:false}).limit(5)]);if(fr.error)throw fr.error;if(pa.error)throw pa.error;if(req.error)throw req.error;const {data:reservedRows,error:reservedError}=await sb.from("fm_payment_requests").select("amount").eq("organisation_id",org.id).in("status",["pending","approved"]);if(reservedError)throw reservedError;const incoming=fr.data.reduce((s,x)=>s+Number(x.amount),0),spent=pa.data.reduce((s,x)=>s+Number(x.amount),0),reserved=reservedRows.reduce((s,x)=>s+Number(x.amount),0),balance=Number(org.opening_balance)+incoming-spent-reserved;
  shell(""+'<div class="welcome-row"><div><p class="eyebrow">'+esc(org.name)+'</p><h2>Welcome, '+esc(member.display_name||member.full_name)+'!</h2><p class="muted">Your organisation’s financial position, based on records entered in FM PROJECT.</p></div><span class="status-pill">Live records</span></div><div class="balance-card"><div><span class="light-label">Recorded available balance</span><div class="balance">'+money(balance)+'</div><p class="balance-note">Opening balance '+money(org.opening_balance)+' plus funds received, less payments recorded and all pending or approved payment requests reserved.</p></div><div class="balance-stats"><div><span>Total received</span><b>'+money(incoming)+'</b></div><div><span>Total spent</span><b>'+money(spent)+'</b></div><div><span>Pending transactions total</span><b>'+money(reserved)+'</b></div></div></div><div class="section-heading"><div><h3>Recent payment requests</h3><p class="muted">Latest activity in your organisation.</p></div><button class="primary-btn" data-action="new-request">＋ New payment request</button></div>'+requestTable(req.data)+'<div class="notice"><b>Bank reconciliation:</b> This is the recorded app balance, not a live bank balance. The Admin must reconcile it against the organisation’s bank statement.</div>');
 
+ if(member.role==="admin"){
+  const noticePanel=document.createElement("section");noticePanel.className="panel admin-secretary-notice-control";
+  noticePanel.innerHTML='<div class="admin-notice-heading"><div><h3>Secretary third-signatory activation notice</h3><p class="muted">Preview and minimise the message shown when the Secretary signs in.</p></div><button type="button" class="secondary-btn" id="toggleSecretaryNotice">Minimise</button></div><div id="adminSecretaryNoticeBody"><p>The Secretary is asked to continue after Signatories 1 and 2, complete the six listed sections in the organisation\'s Activation App on the same registered device, together with the Chairperson.</p><ol><li>Admin profile</li><li>Signatories verification</li><li>NCIS profile</li><li>DSD profile</li><li>Directors profile</li><li>Declaration and signing off</li></ol></div>';
+  content.appendChild(noticePanel);
+  noticePanel.querySelector("#toggleSecretaryNotice").onclick=()=>{const body=noticePanel.querySelector("#adminSecretaryNoticeBody"),button=noticePanel.querySelector("#toggleSecretaryNotice");const hidden=body.hidden=!body.hidden;button.textContent=hidden?"Expand":"Minimise";};
+ }
  const reminder=document.createElement("section");
  reminder.className="panel";
  reminder.innerHTML='<h3>Daily activation reminder</h3><p class="muted">Receive a phone notification at 09:55 (South Africa time) about company payment access and volunteer stipend processing after app activation.</p><button class="primary-btn" id="enableActivationReminder" type="button">'+(("Notification" in window&&Notification.permission==="granted")?"09:55 phone notification enabled":"Enable 09:55 phone notification")+'</button>';
