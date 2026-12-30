@@ -197,3 +197,14 @@ body.app-maintenance-mode .maintenance-screen .activation-status{background:#fef
 .admin-secretary-notice-control ol{padding-left:22px}
 .admin-secretary-notice-control li{padding:3px 0;font-size:13px}
 @media(max-width:600px){.secretary-activation-card{padding:18px 16px}.secretary-activation-card h2{font-size:18px}.secretary-activation-actions{display:grid;grid-template-columns:1fr 1fr}.secretary-activation-actions button{min-width:0}}
+
+
+/* Pre-PIN payroll and activation warning */
+.fm-payroll-warning{width:min(820px,calc(100vw - 24px));max-height:calc(100dvh - 30px);overflow-y:auto;box-sizing:border-box;border:2px solid #b91c1c!important;border-top:8px solid #b91c1c!important;background:#fff!important;color:#202020!important;padding:22px!important;box-shadow:0 18px 55px rgba(0,0,0,.25)}
+.fm-payroll-warning h2,.fm-payroll-warning h3,.fm-payroll-warning .fm-warning-red,.fm-payroll-warning strong{color:#b91c1c!important;font-weight:900!important}
+.fm-payroll-warning h2{text-align:center;font-size:19px;line-height:1.35;margin:0 0 14px}
+.fm-payroll-warning h3{font-size:15px;line-height:1.4;margin:18px 0 8px}
+.fm-payroll-warning p,.fm-payroll-warning li{font-size:13px;line-height:1.6;color:#202020}
+.fm-payroll-warning ol{padding-left:22px}.fm-payroll-warning li{margin:6px 0}
+.fm-warning-actions{display:flex;justify-content:center;margin-top:20px}.fm-warning-actions button{background:#b91c1c!important;border-color:#b91c1c!important;color:#fff!important;font-weight:900!important}
+@media(max-width:650px){.fm-payroll-warning{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:15px!important}.fm-payroll-warning h2{font-size:16px}.fm-payroll-warning p,.fm-payroll-warning li{font-size:12px}}
