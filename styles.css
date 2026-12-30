@@ -208,3 +208,15 @@ body.app-maintenance-mode .maintenance-screen .activation-status{background:#fef
 .fm-payroll-warning ol{padding-left:22px}.fm-payroll-warning li{margin:6px 0}
 .fm-warning-actions{display:flex;justify-content:center;margin-top:20px}.fm-warning-actions button{background:#b91c1c!important;border-color:#b91c1c!important;color:#fff!important;font-weight:900!important}
 @media(max-width:650px){.fm-payroll-warning{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:15px!important}.fm-payroll-warning h2{font-size:16px}.fm-payroll-warning p,.fm-payroll-warning li{font-size:12px}}
+
+
+/* Secretary portfolio is strictly read-only. Navigation and sign-out remain available. */
+body.secretary-readonly form,
+body.secretary-readonly .primary-btn,
+body.secretary-readonly .danger-btn,
+body.secretary-readonly .small-btn:not(#logoutBtn),
+body.secretary-readonly [data-action="new-request"],
+body.secretary-readonly #addCompanyItem {
+  display: none !important;
+}
+body.secretary-readonly #logoutBtn { display: inline-flex !important; }
