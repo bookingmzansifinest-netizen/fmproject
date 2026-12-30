@@ -273,7 +273,8 @@ async function signatories(){
  if(error)throw error;
  const {data:rules,error:re}=await sb.from("fm_signatory_rules").select("*").eq("organisation_id",org.id).eq("is_active",true);
  if(re)throw re;
- const isAdmin=member.role==="admin";\n const isSecretaryReadOnly=member.role==="secretary";
+ const isAdmin=member.role==="admin";
+ const isSecretaryReadOnly=member.role==="secretary";
  const directors=rows.filter(r=>r.role==="director"&&!r.access_approved&&r.is_active);
  const signatoryRoles=["treasurer","secretary","chairperson","proxy","signatory"];
  const signatoriesPending=rows.filter(r=>signatoryRoles.includes(r.role)&&!r.access_approved&&r.is_active);
