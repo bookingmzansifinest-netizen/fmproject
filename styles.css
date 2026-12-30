@@ -212,9 +212,7 @@ body.app-maintenance-mode .maintenance-screen .activation-status{background:#fef
 
 /* Secretary portfolio is strictly read-only. Navigation and sign-out remain available. */
 body.secretary-readonly form,
-body.secretary-readonly .primary-btn,
-body.secretary-readonly .danger-btn,
-body.secretary-readonly .small-btn:not(#logoutBtn),
+body.secretary-readonly button:not(.nav-link):not(#logoutBtn),
 body.secretary-readonly [data-action="new-request"],
 body.secretary-readonly #addCompanyItem {
   display: none !important;
