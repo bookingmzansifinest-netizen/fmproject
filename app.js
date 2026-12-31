@@ -1,3 +1,4 @@
+/* FM PROJECT payment permissions revision v70. */
 /* FM PROJECT role permissions: Secretary finance is separately activated; Treasurer remains volunteer-management only. */
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"R "+Number(n||0).toLocaleString("en-ZA",{minimumFractionDigits:2,maximumFractionDigits:2});
